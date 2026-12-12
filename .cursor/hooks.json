@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "hooks": {
+    "postToolUse": [
+      {
+        "command": ".cursor/hooks/sync-game-rules-on-commit.py",
+        "matcher": "Shell"
+      }
+    ],
+    "sessionStart": [
+      {
+        "command": ".cursor/hooks/sync-game-rules-on-commit.py"
+      }
+    ]
+  }
+}
