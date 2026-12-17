@@ -105,10 +105,10 @@ TEST(Session, HumanKeepsAndTheComputerKeepsWhenOneDieRemains) {
   EXPECT_EQ(match.players[0].score, 1050);
   EXPECT_EQ(match.players[1].score, 2000);
   EXPECT_NE(out.str().find("Computer wins with 2000."), std::string::npos) << out.str();
-  EXPECT_NE(out.str().find("High scores\nAda 1050\n"), std::string::npos) << out.str();
+  EXPECT_NE(out.str().find("High scores\nAda 1050 (5 dice)\n"), std::string::npos) << out.str();
   EXPECT_EQ(out.str().find("Computer 2000"), std::string::npos) << out.str();
   EXPECT_EQ(out.str().find("Low scores"), std::string::npos) << out.str();
-  EXPECT_EQ(read_file(scores.high()), "Ada 1050\n");
+  EXPECT_EQ(read_file(scores.high()), "Ada 1050 5\n");
 }
 
 TEST(Session, ComputerThrowsAgainAfterAHotRollThenBusts) {
@@ -147,7 +147,8 @@ TEST(Session, HotSeatPlayersAlternateOnOneKeyboard) {
             std::string::npos);
   EXPECT_NE(out.str().find("Enter k to keep or t to throw again."), std::string::npos);
   EXPECT_NE(out.str().find("Ada wins with 1050."), std::string::npos) << out.str();
-  EXPECT_NE(out.str().find("High scores\nAda 1050\nBea 300\n"), std::string::npos) << out.str();
+  EXPECT_NE(out.str().find("High scores\nAda 1050 (5 dice)\nBea 300 (5 dice)\n"), std::string::npos)
+      << out.str();
   EXPECT_EQ(out.str().find("Low scores"), std::string::npos) << out.str();
 }
 
@@ -163,7 +164,7 @@ TEST(Session, PlayerKeepsOneDieAndRerollsTheOtherFour) {
   EXPECT_EQ(match.players[0].score, 300);
   EXPECT_NE(out.str().find("Next roll: 4 dice"), std::string::npos) << out.str();
   EXPECT_NE(out.str().find("Ada wins with 300."), std::string::npos) << out.str();
-  EXPECT_NE(out.str().find("High scores\nAda 300\n"), std::string::npos) << out.str();
+  EXPECT_NE(out.str().find("High scores\nAda 300 (5 dice)\n"), std::string::npos) << out.str();
   EXPECT_EQ(out.str().find("Low scores"), std::string::npos) << out.str();
 }
 
@@ -177,7 +178,7 @@ TEST(Session, SavesAKeepWhenInputEndsBeforeTheMatchFinishes) {
 
   EXPECT_NE(match.phase, np::Phase::Finished);
   EXPECT_EQ(out.str().find("High scores"), std::string::npos) << out.str();
-  EXPECT_EQ(read_file(scores.high()), "Ada 1050\n");
+  EXPECT_EQ(read_file(scores.high()), "Ada 1050 5\n");
 }
 
 TEST(Session, ConfigureStopsAtEndOfInput) {

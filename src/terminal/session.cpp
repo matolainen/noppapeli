@@ -137,10 +137,11 @@ void run_match(Match& match, std::istream& in, std::ostream& out, const Roller& 
     const bool keeping = *decision == Choice::Keep;
     const std::string name = match.players[match.turn_index].name;
     const int kept = match.running_total;
+    const int dice_count = match.dice_count;
     if (choose(match, *decision) != ApplyResult::Ok) {
       throw std::logic_error("choice was rejected");
     }
-    if (keeping && consider_keep(scores, name, kept)) {
+    if (keeping && consider_keep(scores, name, kept, dice_count)) {
       save_scores(scores, high_scores);
     }
     out << render(match);

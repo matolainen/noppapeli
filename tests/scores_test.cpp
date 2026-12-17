@@ -49,12 +49,12 @@ std::string read_file(const std::filesystem::path& path) {
 TEST(Scores, KeepsTheTenHighest) {
   np::ScoreList scores;
   for (int score = 1; score <= 11; ++score) {
-    EXPECT_TRUE(np::consider_keep(scores, "P" + std::to_string(score), score));
+    EXPECT_TRUE(np::consider_keep(scores, "P" + std::to_string(score), score, 5));
   }
 
   ASSERT_EQ(scores.size(), 10u);
-  EXPECT_EQ(scores.front(), (np::ScoreEntry{"P11", 11}));
-  EXPECT_EQ(scores.back(), (np::ScoreEntry{"P2", 2}));
+  EXPECT_EQ(scores.front(), (np::ScoreEntry{"P11", 11, 5}));
+  EXPECT_EQ(scores.back(), (np::ScoreEntry{"P2", 2, 5}));
   EXPECT_EQ(std::find_if(scores.begin(), scores.end(),
                          [](const np::ScoreEntry& entry) { return entry.score == 1; }),
             scores.end());
@@ -63,43 +63,45 @@ TEST(Scores, KeepsTheTenHighest) {
 TEST(Scores, LeavesAnEqualEdgeScoreInPlace) {
   np::ScoreList scores;
   for (int i = 0; i < 10; ++i) {
-    EXPECT_TRUE(np::consider_keep(scores, "P" + std::to_string(i), 100));
+    EXPECT_TRUE(np::consider_keep(scores, "P" + std::to_string(i), 100, 5));
   }
   const np::ScoreList full = scores;
 
-  EXPECT_FALSE(np::consider_keep(scores, "Later", 100));
+  EXPECT_FALSE(np::consider_keep(scores, "Later", 100, 5));
   EXPECT_EQ(scores, full);
 
-  EXPECT_TRUE(np::consider_keep(scores, "Higher", 101));
-  EXPECT_EQ(scores.front(), (np::ScoreEntry{"Higher", 101}));
+  EXPECT_TRUE(np::consider_keep(scores, "Higher", 101, 6));
+  EXPECT_EQ(scores.front(), (np::ScoreEntry{"Higher", 101, 6}));
   EXPECT_EQ(scores.size(), 10u);
   EXPECT_EQ(std::find_if(scores.begin(), scores.end(),
                          [](const np::ScoreEntry& entry) { return entry.name == "P0"; }),
             scores.end());
 
   const np::ScoreList with_higher = scores;
-  EXPECT_FALSE(np::consider_keep(scores, "Lower", 99));
+  EXPECT_FALSE(np::consider_keep(scores, "Lower", 99, 10));
   EXPECT_EQ(scores, with_higher);
 }
 
 TEST(Scores, AllowsOneNameOnSeveralLines) {
   np::ScoreList scores;
-  EXPECT_TRUE(np::consider_keep(scores, "Ada", 100));
-  EXPECT_TRUE(np::consider_keep(scores, "Ada", 400));
+  EXPECT_FALSE(np::consider_keep(scores, "Ada", 100, 4));
+  EXPECT_FALSE(np::consider_keep(scores, "Ada", 100, 11));
+  EXPECT_TRUE(np::consider_keep(scores, "Ada", 100, 5));
+  EXPECT_TRUE(np::consider_keep(scores, "Ada", 400, 8));
 
-  EXPECT_EQ(scores, (std::vector<np::ScoreEntry>{{"Ada", 400}, {"Ada", 100}}));
+  EXPECT_EQ(scores, (std::vector<np::ScoreEntry>{{"Ada", 400, 8}, {"Ada", 100, 5}}));
 }
 
 TEST(Scores, SavesAndLoadsNamesWithSpaces) {
   ScoreFiles files;
   np::ScoreList scores;
-  EXPECT_TRUE(np::consider_keep(scores, "Min Max", 250));
-  EXPECT_TRUE(np::consider_keep(scores, "Ada", 100));
+  EXPECT_TRUE(np::consider_keep(scores, "Min Max", 250, 5));
+  EXPECT_TRUE(np::consider_keep(scores, "Ada", 100, 10));
   np::save_scores(scores, files.high());
 
-  EXPECT_EQ(read_file(files.high()), "Min Max 250\nAda 100\n");
+  EXPECT_EQ(read_file(files.high()), "Min Max 250 5\nAda 100 10\n");
   EXPECT_EQ(np::load_scores(files.high()), scores);
-  EXPECT_EQ(np::render_scores(scores), "High scores\nMin Max 250\nAda 100\n");
+  EXPECT_EQ(np::render_scores(scores), "High scores\nMin Max 250 (5 dice)\nAda 100 (10 dice)\n");
 }
 
 TEST(Scores, SkipsInvalidLinesAndCapsExtraLinesInFileOrder) {
@@ -109,26 +111,29 @@ TEST(Scores, SkipsInvalidLinesAndCapsExtraLinesInFileOrder) {
   files.write(files.high(), "not-a-score\n"
                              "\n"
                              "   50\n"
-                             "Ada 0\n"
-                             "Ada -3\n"
+                             "Ada 0 5\n"
+                             "Ada -3 5\n"
+                             "Ada 100\n"
+                             "Ada 100 4\n"
+                             "Ada 100 11\n"
                              "Bea 150 junk\n"
                              "+20\n" +
-                                 name41 + " 10\n" + name40 +
-                                 " 80\n"
-                                 "Min Max 250\n");
+                                 name41 + " 10 5\n" + name40 +
+                                 " 80 6\n"
+                                 "Min Max 250 5\n");
   EXPECT_EQ(np::load_scores(files.high()),
-            (std::vector<np::ScoreEntry>{{"Min Max", 250}, {name40, 80}}));
+            (std::vector<np::ScoreEntry>{{"Min Max", 250, 5}, {name40, 80, 6}}));
 
   std::string extra;
   for (int score = 1; score <= 11; ++score) {
-    extra += "N" + std::to_string(score) + " " + std::to_string(score) + "\n";
+    extra += "N" + std::to_string(score) + " " + std::to_string(score) + " 7\n";
   }
   files.write(files.high(), extra);
 
   const np::ScoreList scores = np::load_scores(files.high());
   ASSERT_EQ(scores.size(), 10u);
-  EXPECT_EQ(scores.front(), (np::ScoreEntry{"N11", 11}));
-  EXPECT_EQ(scores.back(), (np::ScoreEntry{"N2", 2}));
+  EXPECT_EQ(scores.front(), (np::ScoreEntry{"N11", 11, 7}));
+  EXPECT_EQ(scores.back(), (np::ScoreEntry{"N2", 2, 7}));
 }
 
 TEST(Scores, MissingFileIsEmpty) {
