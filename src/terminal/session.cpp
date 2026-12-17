@@ -1,6 +1,7 @@
 #include "terminal/session.hpp"
 
 #include "computer/policy.hpp"
+#include "terminal/scores.hpp"
 #include "terminal/text.hpp"
 
 #include <iostream>
@@ -80,7 +81,9 @@ std::optional<Match> configure_match(std::istream& in, std::ostream& out) {
   return start_match(MatchConfig{*dice, *rounds, std::move(players)});
 }
 
-void run_match(Match& match, std::istream& in, std::ostream& out, const Roller& roller) {
+void run_match(Match& match, std::istream& in, std::ostream& out, const Roller& roller,
+               const std::filesystem::path& high_scores) {
+  ScoreList scores = load_scores(high_scores);
   while (match.phase != Phase::Finished) {
     if (match.phase == Phase::AwaitingRoll) {
       const std::vector<int> dice = roller(match.dice_to_roll);
@@ -131,11 +134,18 @@ void run_match(Match& match, std::istream& in, std::ostream& out, const Roller& 
       out << "Enter k to keep or t to throw again.\n";
       continue;
     }
+    const bool keeping = *decision == Choice::Keep;
+    const std::string name = match.players[match.turn_index].name;
+    const int kept = match.running_total;
     if (choose(match, *decision) != ApplyResult::Ok) {
       throw std::logic_error("choice was rejected");
     }
+    if (keeping && consider_keep(scores, name, kept)) {
+      save_scores(scores, high_scores);
+    }
     out << render(match);
   }
+  out << render_scores(scores);
 }
 
 }  // namespace np

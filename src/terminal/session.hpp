@@ -2,6 +2,7 @@
 
 #include "game/match.hpp"
 
+#include <filesystem>
 #include <functional>
 #include <iosfwd>
 #include <optional>
@@ -15,6 +16,8 @@ using Roller = std::function<std::vector<int>(int count)>;
 std::optional<Match> configure_match(std::istream& in, std::ostream& out);
 
 // Plays until the match finishes or input ends during a human choice.
-void run_match(Match& match, std::istream& in, std::ostream& out, const Roller& roller);
+// A human keep is recorded in the high-score file. The list is printed when the match finishes.
+void run_match(Match& match, std::istream& in, std::ostream& out, const Roller& roller,
+               const std::filesystem::path& high_scores);
 
 }  // namespace np

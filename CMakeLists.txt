@@ -39,6 +39,7 @@ np_warnings(computer)
 add_library(terminal_ui
   src/terminal/text.cpp
   src/terminal/session.cpp
+  src/terminal/scores.cpp
 )
 target_link_libraries(terminal_ui PUBLIC game computer)
 np_warnings(terminal_ui)
@@ -55,6 +56,7 @@ add_executable(game_tests
   tests/dice_test.cpp
   tests/text_test.cpp
   tests/session_test.cpp
+  tests/scores_test.cpp
 )
 target_link_libraries(game_tests PRIVATE GTest::gtest_main game computer terminal_ui)
 np_warnings(game_tests)

@@ -2,8 +2,11 @@
 
 #include <gtest/gtest.h>
 
+#include <filesystem>
+#include <fstream>
 #include <sstream>
 #include <stdexcept>
+#include <string>
 
 namespace {
 
@@ -26,6 +29,38 @@ class ScriptedRolls {
   std::vector<std::vector<int>> rolls_;
   mutable std::size_t index_ = 0;
 };
+
+class ScorePaths {
+ public:
+  ScorePaths() {
+    directory_ = std::filesystem::current_path() / "score-tests" / ("session-" + std::to_string(++count_));
+    std::filesystem::create_directories(directory_);
+  }
+
+  ~ScorePaths() {
+    std::error_code error;
+    std::filesystem::remove_all(directory_, error);
+  }
+
+  std::filesystem::path high() const { return directory_ / "highscores.txt"; }
+
+  void play(np::Match& match, std::istream& in, std::ostream& out, const ScriptedRolls& rolls) const {
+    np::run_match(match, in, out, rolls, high());
+  }
+
+ private:
+  std::filesystem::path directory_;
+  static int count_;
+};
+
+int ScorePaths::count_ = 0;
+
+std::string read_file(const std::filesystem::path& path) {
+  std::ifstream in(path);
+  std::ostringstream text;
+  text << in.rdbuf();
+  return text.str();
+}
 
 }  // namespace
 
@@ -63,12 +98,17 @@ TEST(Session, HumanKeepsAndTheComputerKeepsWhenOneDieRemains) {
   std::istringstream in("1 2 3 4\nk\n");
   std::ostringstream out;
   ScriptedRolls rolls({{1, 1, 1, 5, 2}, {1, 1, 1, 1, 2}});
-  np::run_match(match, in, out, rolls);
+  ScorePaths scores;
+  scores.play(match, in, out, rolls);
 
   EXPECT_EQ(match.phase, np::Phase::Finished);
   EXPECT_EQ(match.players[0].score, 1050);
   EXPECT_EQ(match.players[1].score, 2000);
   EXPECT_NE(out.str().find("Computer wins with 2000."), std::string::npos) << out.str();
+  EXPECT_NE(out.str().find("High scores\nAda 1050\n"), std::string::npos) << out.str();
+  EXPECT_EQ(out.str().find("Computer 2000"), std::string::npos) << out.str();
+  EXPECT_EQ(out.str().find("Low scores"), std::string::npos) << out.str();
+  EXPECT_EQ(read_file(scores.high()), "Ada 1050\n");
 }
 
 TEST(Session, ComputerThrowsAgainAfterAHotRollThenBusts) {
@@ -78,14 +118,17 @@ TEST(Session, ComputerThrowsAgainAfterAHotRollThenBusts) {
   std::ostringstream out;
   ScriptedRolls rolls(
       {{2, 3, 4, 4, 6}, {1, 1, 1, 1, 1}, {5, 5, 5, 5, 5}, {2, 2, 3, 3, 4}});
-  np::run_match(match, in, out, rolls);
+  ScorePaths scores;
+  scores.play(match, in, out, rolls);
 
   EXPECT_EQ(match.phase, np::Phase::Finished);
   EXPECT_EQ(match.players[0].score, 0);
   EXPECT_EQ(match.players[1].score, 0);
   EXPECT_NE(out.str().find("throws again (5 dice)"), std::string::npos) << out.str();
   EXPECT_NE(out.str().find("4500 is subtracted"), std::string::npos) << out.str();
-  EXPECT_NE(out.str().find("share the win with 0."), std::string::npos) << out.str();
+  EXPECT_NE(out.str().find("share the win with 0.\n\nHigh scores\n"), std::string::npos) << out.str();
+  EXPECT_EQ(out.str().find("Low scores"), std::string::npos) << out.str();
+  EXPECT_FALSE(std::filesystem::exists(scores.high()));
 }
 
 TEST(Session, HotSeatPlayersAlternateOnOneKeyboard) {
@@ -94,7 +137,8 @@ TEST(Session, HotSeatPlayersAlternateOnOneKeyboard) {
   std::istringstream in("nope\n1 2 3 4\nbad\nk\n1 2\nt\n1\nk\n");
   std::ostringstream out;
   ScriptedRolls rolls({{1, 1, 1, 5, 2}, {1, 1, 2, 3, 4}, {1, 2, 3}});
-  np::run_match(match, in, out, rolls);
+  ScorePaths scores;
+  scores.play(match, in, out, rolls);
 
   EXPECT_EQ(match.phase, np::Phase::Finished);
   EXPECT_EQ(match.players[0].score, 1050);
@@ -103,6 +147,8 @@ TEST(Session, HotSeatPlayersAlternateOnOneKeyboard) {
             std::string::npos);
   EXPECT_NE(out.str().find("Enter k to keep or t to throw again."), std::string::npos);
   EXPECT_NE(out.str().find("Ada wins with 1050."), std::string::npos) << out.str();
+  EXPECT_NE(out.str().find("High scores\nAda 1050\nBea 300\n"), std::string::npos) << out.str();
+  EXPECT_EQ(out.str().find("Low scores"), std::string::npos) << out.str();
 }
 
 TEST(Session, PlayerKeepsOneDieAndRerollsTheOtherFour) {
@@ -110,12 +156,28 @@ TEST(Session, PlayerKeepsOneDieAndRerollsTheOtherFour) {
   std::istringstream in("1\nt\n1 2 3\nk\n");
   std::ostringstream out;
   ScriptedRolls rolls({{1, 1, 5, 3, 6}, {2, 2, 2, 4}});
-  np::run_match(match, in, out, rolls);
+  ScorePaths scores;
+  scores.play(match, in, out, rolls);
 
   EXPECT_EQ(match.phase, np::Phase::Finished);
   EXPECT_EQ(match.players[0].score, 300);
   EXPECT_NE(out.str().find("Next roll: 4 dice"), std::string::npos) << out.str();
   EXPECT_NE(out.str().find("Ada wins with 300."), std::string::npos) << out.str();
+  EXPECT_NE(out.str().find("High scores\nAda 300\n"), std::string::npos) << out.str();
+  EXPECT_EQ(out.str().find("Low scores"), std::string::npos) << out.str();
+}
+
+TEST(Session, SavesAKeepWhenInputEndsBeforeTheMatchFinishes) {
+  np::Match match = np::start_match(np::MatchConfig{5, 2, {np::Player{"Ada", 0, false}}});
+  std::istringstream in("1 2 3 4\nk\n");
+  std::ostringstream out;
+  ScriptedRolls rolls({{1, 1, 1, 5, 2}, {1, 5, 2, 3, 4}});
+  ScorePaths scores;
+  scores.play(match, in, out, rolls);
+
+  EXPECT_NE(match.phase, np::Phase::Finished);
+  EXPECT_EQ(out.str().find("High scores"), std::string::npos) << out.str();
+  EXPECT_EQ(read_file(scores.high()), "Ada 1050\n");
 }
 
 TEST(Session, ConfigureStopsAtEndOfInput) {
