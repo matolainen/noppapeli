@@ -9,9 +9,12 @@ include(FetchContent)
 if(POLICY CMP0135)
   cmake_policy(SET CMP0135 NEW)
 endif()
+# v1.15.2 is commit b514bdc898e2951020cbdca1304b75f5950d1f59. A commit archive
+# stays put if the tag is moved.
 FetchContent_Declare(
   googletest
-  URL https://github.com/google/googletest/archive/refs/tags/v1.15.2.zip
+  URL https://github.com/google/googletest/archive/b514bdc898e2951020cbdca1304b75f5950d1f59.tar.gz
+  URL_HASH SHA256=9257316d65d6259f6596bc4fa5464092305ab3f3d9dc6d7e5780ab462d8baa64
   DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
@@ -20,6 +23,7 @@ FetchContent_MakeAvailable(googletest)
 FetchContent_Declare(
   nlohmann_json
   URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
+  URL_HASH SHA256=d6c65aca6b1ed68e7a182f4757257b107ae403032760ed6ef121c9d55e81757d
   DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 set(JSON_BuildTests OFF CACHE BOOL "" FORCE)
@@ -32,9 +36,12 @@ set(HTTPLIB_USE_BROTLI_IF_AVAILABLE OFF CACHE BOOL "" FORCE)
 set(HTTPLIB_USE_ZSTD_IF_AVAILABLE OFF CACHE BOOL "" FORCE)
 set(HTTPLIB_INSTALL OFF CACHE BOOL "" FORCE)
 set(HTTPLIB_TEST OFF CACHE BOOL "" FORCE)
+# v0.72.0 is commit 573302761d94ac186b892938e112fec4e337f6da. A commit archive
+# stays put if the tag is moved.
 FetchContent_Declare(
   httplib
-  URL https://github.com/yhirose/cpp-httplib/archive/refs/tags/v0.72.0.zip
+  URL https://github.com/yhirose/cpp-httplib/archive/573302761d94ac186b892938e112fec4e337f6da.tar.gz
+  URL_HASH SHA256=3e3045d98cdd4885c5fb36172ab73041a78ab80dd8d712df29b218d59ee48db0
   DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 FetchContent_MakeAvailable(httplib)
