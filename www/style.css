@@ -1,0 +1,167 @@
+:root {
+  color: #1c1915;
+  background: #e7efe4;
+  font-family: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+}
+
+main {
+  width: min(40rem, 100%);
+  margin: 0 auto;
+  padding: 1rem 1rem 2rem;
+}
+
+h1 {
+  margin: 0 0 0.25rem;
+  font-size: 2rem;
+}
+
+h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1.15rem;
+}
+
+.lede, #announcement, #round-line, #turn-line, #running, #roll-points, #kept, #aside, #next-roll, #winners, #seat-count {
+  margin: 0.35rem 0;
+}
+
+form, #waiting, #table {
+  background: #f7f3ea;
+  border: 1px solid #c9c0ae;
+  border-radius: 0.6rem;
+  padding: 0.9rem;
+  margin-top: 0.8rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.7rem;
+}
+
+input, button {
+  font: inherit;
+}
+
+input {
+  display: block;
+  width: 100%;
+  margin-top: 0.2rem;
+  padding: 0.55rem 0.6rem;
+  border: 1px solid #8d8474;
+  border-radius: 0.4rem;
+  background: #fffef9;
+}
+
+button {
+  min-height: 3rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid #1c1915;
+  border-radius: 0.45rem;
+  background: #1c1915;
+  color: #f7f3ea;
+}
+
+button:disabled {
+  background: #d9d3c7;
+  color: #6d675e;
+  border-color: #b7b0a4;
+}
+
+button.die,
+button.die:disabled {
+  min-height: 0;
+  padding: 0.4rem;
+  background: linear-gradient(145deg, #fffefb, #f3efe4);
+  color: #1c1915;
+  border: 1px solid #2a241c;
+  border-radius: 0.7rem;
+  box-shadow: 0 2px 0 #b7ad9b;
+}
+
+.code-line strong {
+  letter-spacing: 0.18em;
+  font-size: 1.4rem;
+}
+
+#seat-list, #scoreboard {
+  margin: 0.4rem 0 0.8rem;
+  padding-left: 1.2rem;
+}
+
+#scoreboard .current { font-weight: 700; }
+#scoreboard .away { font-style: italic; }
+
+#dice, .dice-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.6rem 0;
+}
+
+.die {
+  width: 3.6rem;
+  height: 3.6rem;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  padding: 0.4rem;
+  background: linear-gradient(145deg, #fffefb, #f3efe4);
+  border: 1px solid #2a241c;
+  border-radius: 0.7rem;
+  box-shadow: 0 2px 0 #b7ad9b;
+}
+
+.die.small {
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0.2rem;
+  border-radius: 0.4rem;
+  box-shadow: 0 1px 0 #b7ad9b;
+}
+
+.pip {
+  width: 0.62rem;
+  height: 0.62rem;
+  align-self: center;
+  justify-self: center;
+  border-radius: 50%;
+  background: #1c1915;
+}
+
+.die.small .pip {
+  width: 0.32rem;
+  height: 0.32rem;
+}
+
+.pip.off { visibility: hidden; }
+
+.die.scoring { box-shadow: inset 0 0 0 3px #3f6f8f, 0 2px 0 #b7ad9b; }
+.die[aria-pressed="true"] {
+  background: linear-gradient(145deg, #fff6ee, #f6e4d4);
+  box-shadow: inset 0 0 0 3px #9a3412, 0 2px 0 #b7ad9b;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+}
+
+.error { color: #9a3412; min-height: 1.4em; }
+
+#winners { font-weight: 700; }
+
+#again { margin-top: 0.8rem; }
+
+@media (min-width: 720px) {
+  .actions { grid-template-columns: 1fr 1fr; }
+}

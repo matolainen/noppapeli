@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Noppapeli</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Noppapeli</h1>
+      <p class="lede">Set scoring dice aside, then keep or throw again.</p>
+    </header>
+
+    <section id="lobby">
+      <form id="solo-form">
+        <h2>Against the computer</h2>
+        <label>Your name <input id="solo-name" name="name" maxlength="40" required autocomplete="nickname"></label>
+        <label>Dice <input id="solo-dice" name="dice" type="number" min="5" max="10" value="5" required></label>
+        <label>Rounds <input id="solo-rounds" name="rounds" type="number" min="1" max="1000" value="1" required></label>
+        <button type="submit">Play</button>
+      </form>
+      <form id="create-form">
+        <h2>With other players</h2>
+        <label>Your name <input id="create-name" name="name" maxlength="40" required autocomplete="nickname"></label>
+        <label>Players <input id="players" name="players" type="number" min="2" max="20" value="2" required></label>
+        <label>Dice <input id="dice-count" name="dice" type="number" min="5" max="10" value="5" required></label>
+        <label>Rounds <input id="rounds" name="rounds" type="number" min="1" max="1000" value="1" required></label>
+        <button type="submit">Create room</button>
+      </form>
+      <form id="join-form">
+        <label>Your name <input id="join-name" name="name" maxlength="40" required autocomplete="nickname"></label>
+        <label>Room code <input id="join-code" name="code" maxlength="8" required autocapitalize="characters"></label>
+        <button type="submit">Join room</button>
+      </form>
+      <p id="lobby-error" class="error" role="alert"></p>
+    </section>
+
+    <section id="waiting" hidden>
+      <p class="code-line">Room <strong id="room-code"></strong></p>
+      <p id="seat-count"></p>
+      <ul id="seat-list"></ul>
+      <button id="start" type="button" hidden>Start</button>
+      <p id="wait-error" class="error" role="alert"></p>
+    </section>
+
+    <section id="table" hidden>
+      <p id="announcement"></p>
+      <p id="round-line"></p>
+      <ol id="scoreboard"></ol>
+      <p id="turn-line"></p>
+      <p id="running"></p>
+      <p id="roll-points"></p>
+      <div id="dice"></div>
+      <div id="kept" class="dice-row"></div>
+      <div id="aside" class="dice-row"></div>
+      <p id="next-roll"></p>
+      <p id="table-error" class="error" role="alert"></p>
+      <div class="actions">
+        <button id="keep" type="button">Keep</button>
+        <button id="throw" type="button">Throw again</button>
+      </div>
+      <p id="winners"></p>
+      <button id="again" type="button" hidden>Back to start</button>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

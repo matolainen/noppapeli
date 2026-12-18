@@ -17,6 +17,28 @@ FetchContent_Declare(
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
+FetchContent_Declare(
+  nlohmann_json
+  URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz
+  DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+)
+set(JSON_BuildTests OFF CACHE BOOL "" FORCE)
+set(JSON_Install OFF CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(nlohmann_json)
+
+set(HTTPLIB_USE_OPENSSL_IF_AVAILABLE OFF CACHE BOOL "" FORCE)
+set(HTTPLIB_USE_ZLIB_IF_AVAILABLE OFF CACHE BOOL "" FORCE)
+set(HTTPLIB_USE_BROTLI_IF_AVAILABLE OFF CACHE BOOL "" FORCE)
+set(HTTPLIB_USE_ZSTD_IF_AVAILABLE OFF CACHE BOOL "" FORCE)
+set(HTTPLIB_INSTALL OFF CACHE BOOL "" FORCE)
+set(HTTPLIB_TEST OFF CACHE BOOL "" FORCE)
+FetchContent_Declare(
+  httplib
+  URL https://github.com/yhirose/cpp-httplib/archive/refs/tags/v0.72.0.zip
+  DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+)
+FetchContent_MakeAvailable(httplib)
+
 function(np_warnings target)
   if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
@@ -44,6 +66,17 @@ add_library(terminal_ui
 target_link_libraries(terminal_ui PUBLIC game computer)
 np_warnings(terminal_ui)
 
+add_library(server_core
+  src/server/room.cpp
+  src/server/protocol.cpp
+)
+target_link_libraries(server_core PUBLIC game computer nlohmann_json::nlohmann_json)
+np_warnings(server_core)
+
+add_executable(noppapeli_server src/server/main.cpp)
+target_link_libraries(noppapeli_server PRIVATE server_core httplib::httplib)
+np_warnings(noppapeli_server)
+
 add_executable(noppapeli src/terminal/main.cpp)
 target_link_libraries(noppapeli PRIVATE terminal_ui)
 np_warnings(noppapeli)
@@ -57,8 +90,9 @@ add_executable(game_tests
   tests/text_test.cpp
   tests/session_test.cpp
   tests/scores_test.cpp
+  tests/room_test.cpp
 )
-target_link_libraries(game_tests PRIVATE GTest::gtest_main game computer terminal_ui)
+target_link_libraries(game_tests PRIVATE GTest::gtest_main game computer terminal_ui server_core)
 np_warnings(game_tests)
 include(GoogleTest)
 gtest_discover_tests(game_tests)
