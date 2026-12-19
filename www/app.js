@@ -232,6 +232,9 @@ function onMessage(message) {
     }
     return;
   }
+  if (message.ok === false) {
+    pendingChoice = null;
+  }
   if (message.state) {
     tableError.textContent = "";
     waitError.textContent = "";
@@ -252,7 +255,6 @@ function onMessage(message) {
     } else {
       tableError.textContent = error;
     }
-    pendingChoice = null;
     return;
   }
   if (pendingChoice && message.state && message.state.phase === "awaiting_choice" && message.state.youMayAct) {
