@@ -1,5 +1,13 @@
 {
+  "$schema": "./node_modules/typescript/schemas/tsconfig.schema.json",
   "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM"],
+    "strict": true,
+    "noEmit": true,
     "types": ["node"]
-  }
+  },
+  "include": ["base.ts", "playwright.config.ts", "tests/**/*.ts"]
 }
