@@ -1,3 +1,4 @@
+#include "cli.hpp"
 #include "game/dice.hpp"
 #include "server/protocol.hpp"
 #include "server/room.hpp"
@@ -46,9 +47,14 @@ int listen_port(int argc, char** argv) {
 }  // namespace
 
 int main(int argc, char** argv) {
+  if (np::wants_help(argc, argv)) {
+    np::print_help();
+    return 0;
+  }
   const int port = listen_port(argc, argv);
   if (port < 0) {
     std::cerr << "Usage: noppapeli_server [port] [www directory]\n";
+    std::cerr << "Use --help for build, run, and test instructions.\n";
     return 1;
   }
   const std::filesystem::path www = web_root(argc, argv);

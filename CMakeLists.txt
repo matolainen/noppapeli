@@ -46,6 +46,18 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(httplib)
 
+set(NP_HELP_HPP ${CMAKE_BINARY_DIR}/generated/help_text.hpp)
+add_custom_command(
+  OUTPUT ${NP_HELP_HPP}
+  COMMAND ${CMAKE_COMMAND}
+          -DINPUT=${CMAKE_SOURCE_DIR}/README.md
+          -DOUTPUT=${NP_HELP_HPP}
+          -P ${CMAKE_SOURCE_DIR}/cmake/embed_readme.cmake
+  DEPENDS ${CMAKE_SOURCE_DIR}/README.md ${CMAKE_SOURCE_DIR}/cmake/embed_readme.cmake
+  VERBATIM
+)
+add_custom_target(help_text DEPENDS ${NP_HELP_HPP})
+
 function(np_warnings target)
   if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
@@ -80,12 +92,16 @@ add_library(server_core
 target_link_libraries(server_core PUBLIC game computer nlohmann_json::nlohmann_json)
 np_warnings(server_core)
 
-add_executable(noppapeli_server src/server/main.cpp)
+add_executable(noppapeli_server src/server/main.cpp ${NP_HELP_HPP})
+target_include_directories(noppapeli_server PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_BINARY_DIR}/generated)
 target_link_libraries(noppapeli_server PRIVATE server_core httplib::httplib)
+add_dependencies(noppapeli_server help_text)
 np_warnings(noppapeli_server)
 
-add_executable(noppapeli src/terminal/main.cpp)
+add_executable(noppapeli src/terminal/main.cpp ${NP_HELP_HPP})
+target_include_directories(noppapeli PRIVATE ${CMAKE_SOURCE_DIR}/src ${CMAKE_BINARY_DIR}/generated)
 target_link_libraries(noppapeli PRIVATE terminal_ui)
+add_dependencies(noppapeli help_text)
 np_warnings(noppapeli)
 
 enable_testing()
@@ -103,3 +119,8 @@ target_link_libraries(game_tests PRIVATE GTest::gtest_main game computer termina
 np_warnings(game_tests)
 include(GoogleTest)
 gtest_discover_tests(game_tests)
+
+add_test(NAME noppapeli_help COMMAND noppapeli --help)
+set_tests_properties(noppapeli_help PROPERTIES PASS_REGULAR_EXPRESSION "cmake --build build")
+add_test(NAME noppapeli_server_help COMMAND noppapeli_server --help)
+set_tests_properties(noppapeli_server_help PROPERTIES PASS_REGULAR_EXPRESSION "cmake --build build")
